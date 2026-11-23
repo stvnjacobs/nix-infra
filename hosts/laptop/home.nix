@@ -10,6 +10,7 @@
     pkgs.discord
     pkgs.slack
     pkgs.firefox-devedition
+    pkgs.unstable.ladybird
     pkgs.gh
     pkgs.flakes.tg
     pkgs.linode-cli
