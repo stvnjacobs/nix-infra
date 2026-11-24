@@ -56,7 +56,6 @@
     defaultApplications =
       let
         browser = "org.ladybird.Ladybird.desktop";
-        mail = "thunderbird.desktop";
       in
       {
         "text/html" = browser;
@@ -64,12 +63,6 @@
         "x-scheme-handler/http" = browser;
         "x-scheme-handler/https" = browser;
         "application/pdf" = "firefox-devedition.desktop";
-        "x-scheme-handler/mailto" = mail;
-        "x-scheme-handler/mid" = mail;
-        "message/rfc822" = mail;
-        "text/calendar" = mail;
-        "x-scheme-handler/webcal" = mail;
-        "x-scheme-handler/webcals" = mail;
         "x-scheme-handler/slack" = "slack.desktop";
         "x-scheme-handler/claude-cli" = "claude-code-url-handler.desktop";
       };
