@@ -51,6 +51,30 @@
 
   fonts.fontconfig.enable = true;
 
+  xdg.mimeApps = {
+    enable = true;
+    defaultApplications =
+      let
+        browser = "firefox-devedition.desktop";
+        mail = "thunderbird.desktop";
+      in
+      {
+        "text/html" = browser;
+        "application/xhtml+xml" = browser;
+        "x-scheme-handler/http" = browser;
+        "x-scheme-handler/https" = browser;
+        "application/pdf" = "firefox-devedition.desktop";
+        "x-scheme-handler/mailto" = mail;
+        "x-scheme-handler/mid" = mail;
+        "message/rfc822" = mail;
+        "text/calendar" = mail;
+        "x-scheme-handler/webcal" = mail;
+        "x-scheme-handler/webcals" = mail;
+        "x-scheme-handler/slack" = "slack.desktop";
+        "x-scheme-handler/claude-cli" = "claude-code-url-handler.desktop";
+      };
+  };
+
   editorconfig = {
     enable = true;
     settings = {
