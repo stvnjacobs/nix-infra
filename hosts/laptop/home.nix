@@ -55,7 +55,7 @@
     enable = true;
     defaultApplications =
       let
-        browser = "firefox-devedition.desktop";
+        browser = "org.ladybird.Ladybird.desktop";
         mail = "thunderbird.desktop";
       in
       {
