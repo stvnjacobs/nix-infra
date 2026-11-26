@@ -302,6 +302,9 @@
     };
     systemd = {
       enable = true;
+      # Polkit agents such as soteria need it to register for this session.
+      # mkOptionDefault appends to the module's default list instead of replacing it.
+      variables = lib.mkOptionDefault [ "XDG_SESSION_ID" ];
     };
   };
 
