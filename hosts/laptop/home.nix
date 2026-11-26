@@ -305,6 +305,21 @@
     };
   };
 
+  # Bound to sway rather than graphical-session.target because full desktops
+  # such as GNOME run their own polkit agent, and only one can serve a session.
+  systemd.user.services.soteria = {
+    Unit = {
+      Description = "Soteria polkit authentication agent";
+      PartOf = [ "sway-session.target" ];
+      After = [ "sway-session.target" ];
+    };
+    Service = {
+      ExecStart = "${pkgs.soteria}/bin/soteria";
+      Restart = "on-failure";
+    };
+    Install.WantedBy = [ "sway-session.target" ];
+  };
+
   dconf.settings = {
     "org/virt-manager/virt-manager/connections" = {
       autoconnect = [ "qemu:///system" ];
