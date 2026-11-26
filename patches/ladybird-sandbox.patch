@@ -1,0 +1,10 @@
+--- a/Libraries/LibSandbox/GpuDriverPaths.cpp	2026-11-25 23:54:04.177176836 -0500
++++ b/Libraries/LibSandbox/GpuDriverPaths.cpp	2026-11-25 23:54:04.187026174 -0500
+@@ -146,6 +146,7 @@
+     TRY(add_landlock_path_if_exists(paths, "/etc/ld.so.cache"sv, LandlockPath::Access::ReadOnly));
+     TRY(add_landlock_path_if_exists(paths, "/etc/egl"sv, LandlockPath::Access::ReadOnly));
+     TRY(add_landlock_path_if_exists(paths, "/usr/share/egl"sv, LandlockPath::Access::ReadOnly));
++    TRY(add_landlock_path_if_exists(paths, "/nix/store"sv, LandlockPath::Access::ReadOnly));
+     TRY(add_loader_manifest_paths(paths));
+ 
+     // NB: GPU drivers read these while they set up and while they run. They used to do the setup before Landlock was in

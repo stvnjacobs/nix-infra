@@ -23,6 +23,15 @@
         pinned = {
           inherit (importNixpkgs inputs.nixpkgs-unstable-prev-xan) xan;
         };
+
+        patched = {
+          # Ladybird's sandbox hides the GPU drivers in /nix/store, so it draws
+          # on the CPU. TODO: drop this once the unstable ladybird includes
+          # LibSandbox's "Allow the Nix store to GPU drivers" commit.
+          ladybird = final.unstable.ladybird.overrideAttrs (old: {
+            patches = (old.patches or [ ]) ++ [ ../patches/ladybird-sandbox.patch ];
+          });
+        };
       }
     )
   ];
