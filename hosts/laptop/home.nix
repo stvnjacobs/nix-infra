@@ -257,6 +257,13 @@
       startup = [
         # Launch Firefox on start
         #{command = "firefox";}
+
+        # A sway reload resets outputs to the sway config, and kanshi only
+        # reapplies its profile when outputs are plugged in or removed.
+        {
+          command = "${config.services.kanshi.package}/bin/kanshictl reload";
+          always = true;
+        }
       ];
       defaultWorkspace = "workspace number 1";
       input = {

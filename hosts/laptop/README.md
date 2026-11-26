@@ -17,15 +17,18 @@ sudo nixos-rebuild switch --flake .#laptop
 
 ### Reloading Sway temporarily resets display scaling
 
-Running `swaymsg reload` restarts `sway-session.target`. Because the Kanshi
-service is bound to that target, Kanshi also restarts and Sway may temporarily
-fall back to automatic output settings. In the laptop and Dell monitor setup,
-this can reset the Dell to scale 1.0 and make applications appear very small.
-Some applications may not recover cleanly after Kanshi reapplies the configured
-scale.
+A Sway reload resets outputs to the settings in the Sway config, which leave
+scale and position automatic. In the laptop and Dell monitor setup, this resets
+the Dell to scale 1.0 and makes applications appear very small. Reloads happen
+on Mod+Shift+c and whenever a switch changes the Sway config, because Home
+Manager runs `swaymsg reload` to apply it.
 
-Do not reload Sway to apply output configuration changes. Restart Kanshi
-instead:
+Kanshi keeps running through a reload and only reapplies its profile when
+outputs are plugged in or removed. The Sway config therefore runs
+`kanshictl reload` on every reload, which restores the profile straight away.
+
+Some applications may not recover cleanly from the brief scale change. If the
+layout is still wrong after a reload, restart Kanshi:
 
 ```bash
 systemctl --user restart kanshi
