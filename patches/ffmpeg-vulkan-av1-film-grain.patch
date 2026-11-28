@@ -1,0 +1,48 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Steven Jacobs <stjacobs@fastmail.fm>
+Date: Thu, 26 Nov 2026 23:26:34 -0500
+Subject: [PATCH] avcodec/vulkan_decode: Request AV1 film grain only for
+ streams that have it
+
+Unless the caller exports film grain as side data, the AV1 decode
+profile always asked the driver to apply film grain. Some drivers refuse
+such sessions. Mesa's Intel driver does on GPUs older than Xe2, so
+Vulkan could not decode any AV1 stream there, even one without grain.
+
+Ask for film grain only when the sequence header says that the stream
+carries it.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ libavcodec/vulkan_decode.c | 7 ++++++-
+ 1 file changed, 6 insertions(+), 1 deletion(-)
+
+diff --git a/libavcodec/vulkan_decode.c b/libavcodec/vulkan_decode.c
+index 8c31222..77b669f 100644
+--- a/libavcodec/vulkan_decode.c
++++ b/libavcodec/vulkan_decode.c
+@@ -20,6 +20,7 @@
+ #include "libavutil/refstruct.h"
+ #include "vulkan_video.h"
+ #include "vulkan_decode.h"
++#include "av1dec.h"
+ #include "config_components.h"
+ #include "libavutil/avassert.h"
+ #include "libavutil/mem.h"
+@@ -843,11 +844,15 @@ static VkResult vulkan_setup_profile(AVCodecContext *avctx,
+         vp9_profile->stdProfile = cur_profile;
+ #endif
+     } else if (avctx->codec_id == AV_CODEC_ID_AV1) {
++        const AV1DecContext *av1_dec = avctx->priv_data;
+         dec_caps->pNext = av1_caps;
+         usage->pNext = av1_profile;
+         av1_profile->sType = VK_STRUCTURE_TYPE_VIDEO_DECODE_AV1_PROFILE_INFO_KHR;
+         av1_profile->stdProfile = cur_profile;
+-        av1_profile->filmGrainSupport = !(avctx->export_side_data & AV_CODEC_EXPORT_DATA_FILM_GRAIN);
++        /* Drivers may reject sessions that apply film grain, so ask for it
++         * only when the stream carries grain. */
++        av1_profile->filmGrainSupport = !(avctx->export_side_data & AV_CODEC_EXPORT_DATA_FILM_GRAIN) &&
++                                        av1_dec->raw_seq && av1_dec->raw_seq->film_grain_params_present;
+     }
+ 
+     usage->sType           = VK_STRUCTURE_TYPE_VIDEO_DECODE_USAGE_INFO_KHR;
