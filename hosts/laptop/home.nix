@@ -89,6 +89,37 @@
       enable = true;
       package = pkgs.unstable.claude-code;
       mcpServers.tangled.command = "${pkgs.flakes.tgmcp}/bin/tgmcp";
+      # The nixpkgs wrapper puts alsa-lib on LD_LIBRARY_PATH for voice mode,
+      # and every command Claude runs inherits it. Programs from an older
+      # nixpkgs then load that libasound and fail on its newer glibc.
+      # TODO: drop this plugin once `pkgs.unstable.claude-code`'s bin/claude
+      # no longer sets LD_LIBRARY_PATH (NixOS/nixpkgs#584726, which waits on
+      # the patchelf 0.19.3 update in NixOS/nixpkgs#582116).
+      plugins = [
+        (pkgs.linkFarm "claude-unset-ld-library-path" {
+          ".claude-plugin/plugin.json" = pkgs.writeText "plugin.json" (
+            builtins.toJSON { name = "unset-ld-library-path"; }
+          );
+          "hooks/hooks.json" = pkgs.writeText "hooks.json" (
+            builtins.toJSON {
+              hooks.SessionStart = [
+                {
+                  hooks = [
+                    {
+                      type = "command";
+                      command = toString (
+                        pkgs.writeShellScript "unset-ld-library-path" ''
+                          echo 'unset LD_LIBRARY_PATH' >> "$CLAUDE_ENV_FILE"
+                        ''
+                      );
+                    }
+                  ];
+                }
+              ];
+            }
+          );
+        })
+      ];
     };
 
     # Settings from https://github.com/mrzool/bash-sensible
