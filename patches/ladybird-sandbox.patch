@@ -1,9 +1,41 @@
---- a/Libraries/LibSandbox/GpuDriverPaths.cpp	2026-11-25 23:54:04.177176836 -0500
-+++ b/Libraries/LibSandbox/GpuDriverPaths.cpp	2026-11-25 23:54:04.187026174 -0500
-@@ -146,6 +146,7 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Steven Jacobs <stjacobs@fastmail.fm>
+Date: Thu, 26 Nov 2026 00:23:17 -0500
+Subject: [PATCH] LibSandbox: Allow the Nix store to GPU drivers
+
+Problem: On NixOS, the Compositor drew every frame on the CPU. Playing
+a YouTube video kept one core busy in the Compositor alone, and its log
+said "vkCreateInstance returned -9".
+
+Cause: The Vulkan loader found no driver inside the sandbox. NixOS
+keeps its driver manifests in /run/opengl-driver, which the sandbox
+didn't allow, and some manifests are symlinks into other store paths.
+Even with the manifests in reach, Mesa's driver links against libraries
+in store paths that no library we already loaded comes from, such as
+LLVM's and libxcb's, so the dynamic loader was refused them.
+
+Fix: Allow /nix/store read-only. Every path above resolves into it,
+and nothing in the store is private, since it is world-readable.
+
+With this, the Compositor loads Mesa's Intel driver with the sandbox in
+place, and the same video takes about a third of a core in total.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ Libraries/LibSandbox/GpuDriverPaths.cpp | 4 ++++
+ 1 file changed, 4 insertions(+)
+
+diff --git a/Libraries/LibSandbox/GpuDriverPaths.cpp b/Libraries/LibSandbox/GpuDriverPaths.cpp
+index 9ea6ab9e11a..a7640ec7a64 100644
+--- a/Libraries/LibSandbox/GpuDriverPaths.cpp
++++ b/Libraries/LibSandbox/GpuDriverPaths.cpp
+@@ -146,6 +146,10 @@ ErrorOr<void> add_gpu_driver_landlock_paths(Vector<LandlockPath>& paths)
      TRY(add_landlock_path_if_exists(paths, "/etc/ld.so.cache"sv, LandlockPath::Access::ReadOnly));
      TRY(add_landlock_path_if_exists(paths, "/etc/egl"sv, LandlockPath::Access::ReadOnly));
      TRY(add_landlock_path_if_exists(paths, "/usr/share/egl"sv, LandlockPath::Access::ReadOnly));
++    // On NixOS, the drivers, their manifests and the libraries that they link against each live in their own store
++    // directory, and the manifests are often symlinks into yet another one. Nothing short of the whole store covers
++    // them, and everything in it is world-readable anyway.
 +    TRY(add_landlock_path_if_exists(paths, "/nix/store"sv, LandlockPath::Access::ReadOnly));
      TRY(add_loader_manifest_paths(paths));
  
