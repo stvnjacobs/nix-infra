@@ -375,6 +375,9 @@
         runtimeInputs = [ pkgs.glib pkgs.gnused ];
         text = builtins.readFile ../../scripts/fingerprint-notify.sh;
       });
+      # Hands the power button light back to the embedded controller if the
+      # notifier stops while it holds the light.
+      ExecStopPost = "${pkgs.runtimeShell} -c 'echo chromeos-auto > /sys/class/leds/chromeos:multicolor:power/trigger || true'";
       Restart = "always";
     };
     Install.WantedBy = [ "sway-session.target" ];
