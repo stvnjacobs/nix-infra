@@ -35,11 +35,11 @@
             })).overrideAttrs
               (old: {
                 patches = (old.patches or [ ]) ++ [
-                  # TODO: drop this once the unstable ladybird includes LibSandbox's
-                  # "Allow the Nix store to GPU drivers" commit.
+                  # TODO: drop this once the unstable ladybird's sandbox lets GPU
+                  # drivers read the Nix store.
                   ../patches/ladybird-sandbox.patch
-                  # TODO: drop this once the unstable ladybird includes LibWebView's
-                  # "Pass ANV_ and RADV_ variables to GPU helpers" commit.
+                  # TODO: drop this once the unstable ladybird passes ANV_ and RADV_
+                  # variables to its GPU helpers.
                   ../patches/ladybird-gpu-helper-env.patch
                 ];
                 # TODO: drop this once Mesa offers ANV video decoding by default.
