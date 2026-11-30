@@ -361,6 +361,25 @@
     Install.WantedBy = [ "sway-session.target" ];
   };
 
+  # sudo and the polkit dialog show nothing on screen while fprintd waits
+  # for a finger.
+  systemd.user.services.fingerprint-notify = {
+    Unit = {
+      Description = "Notify when the fingerprint reader is waiting";
+      PartOf = [ "sway-session.target" ];
+      After = [ "sway-session.target" ];
+    };
+    Service = {
+      ExecStart = lib.getExe (pkgs.writeShellApplication {
+        name = "fingerprint-notify";
+        runtimeInputs = [ pkgs.glib pkgs.gnused ];
+        text = builtins.readFile ../../scripts/fingerprint-notify.sh;
+      });
+      Restart = "always";
+    };
+    Install.WantedBy = [ "sway-session.target" ];
+  };
+
   dconf.settings = {
     "org/virt-manager/virt-manager/connections" = {
       autoconnect = [ "qemu:///system" ];
