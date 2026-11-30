@@ -306,6 +306,9 @@
 
   services.fwupd.enable = true;
   services.fprintd.enable = true;
+  # The polkit dialog shows no fingerprint prompt, so a password typed into it
+  # is checked only after the fingerprint reader gives up.
+  security.pam.services.polkit-1.rules.auth.fprintd.args = [ "timeout=10" ];
   services.tailscale = {
     enable = true;
     useRoutingFeatures = "client";
