@@ -324,6 +324,10 @@
 
       # Same, but with hidraw-based library (instead of libusb)
       KERNEL=="hidraw*", ATTRS{idVendor}=="2c97", MODE="0666"
+
+      # Lets steven's fingerprint notifier light the power button, which is
+      # also the fingerprint reader.
+      ACTION=="add", SUBSYSTEM=="leds", KERNEL=="chromeos:multicolor:power", RUN+="${pkgs.coreutils}/bin/chown steven /sys%p/trigger /sys%p/brightness /sys%p/multi_intensity"
     '';
     packages = with pkgs; [ via ];
   };
