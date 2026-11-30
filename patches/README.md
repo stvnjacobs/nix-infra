@@ -30,3 +30,8 @@ unpacked tarball. If it still conflicts, resolve the conflicts, run
 
 Name each file after the package and what the patch does, such as
 `ladybird-sandbox.patch`, not the numbered name that `format-patch` gives it.
+
+Once upstream merges a patch but nixpkgs doesn't build a revision with it
+yet, fetch the upstream commit with `fetchpatch` instead of keeping a copy
+here, as `flake.nix` does for its nixpkgs patch. Keep the copy only if the
+upstream commit doesn't apply to the revision that nixpkgs builds.
