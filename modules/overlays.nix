@@ -29,8 +29,6 @@
             (final.unstable.ladybird.override (prev: {
               # TODO: drop this once FFmpeg asks for AV1 film grain only when
               # the stream has grain.
-              # FFmpeg asks for film grain on every AV1 stream, and Mesa refuses
-              # film grain on Intel GPUs older than Xe2.
               ffmpeg = prev.ffmpeg.overrideAttrs (old: {
                 patches = (old.patches or [ ]) ++ [ ../patches/ffmpeg-vulkan-av1-film-grain.patch ];
               });
@@ -39,12 +37,9 @@
                 patches = (old.patches or [ ]) ++ [
                   # TODO: drop this once the unstable ladybird includes LibSandbox's
                   # "Allow the Nix store to GPU drivers" commit.
-                  # Ladybird's sandbox hides the GPU drivers in /nix/store, so it
-                  # draws on the CPU.
                   ../patches/ladybird-sandbox.patch
                   # TODO: drop this once the unstable ladybird includes LibWebView's
                   # "Pass ANV_ and RADV_ variables to GPU helpers" commit.
-                  # Ladybird's GPU helpers never see ANV_DEBUG without it.
                   ../patches/ladybird-gpu-helper-env.patch
                 ];
                 # TODO: drop this once Mesa offers ANV video decoding by default.

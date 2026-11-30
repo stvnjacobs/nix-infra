@@ -5,6 +5,9 @@ author, its commit message and the title of the upstream commit it stands in
 for. The TODO that applies a patch names that title, and the patch is dropped
 once a release contains it.
 
+The commit message is the one place that says why a patch is needed. The
+comment that applies the patch says only when to drop it.
+
 Generate a patch against the revision that nixpkgs builds, not against
 upstream's main branch. A commit from main often fails to apply to that
 older revision. For example:
