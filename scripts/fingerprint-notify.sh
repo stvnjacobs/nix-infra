@@ -74,7 +74,8 @@ led_flash_green() {
   led_stop
   (
     led_show "$green"
-    sleep 1
+    # The finger covers the light when it matches, so it has to outlast the touch.
+    sleep 2
     led_write trigger chromeos-auto
   ) &
   led_job=$!
