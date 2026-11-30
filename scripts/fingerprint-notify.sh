@@ -53,21 +53,18 @@ led_auto() {
   led_write trigger chromeos-auto
 }
 
-led_blink() {
+led_waiting() {
   led_stop
-  (
-    if $1; then
+  if $1; then
+    (
       led_show "$red"
       sleep 1
-    fi
-    while true; do
       led_show "$orange"
-      sleep 0.5
-      led_write brightness 0
-      sleep 0.5
-    done
-  ) &
-  led_job=$!
+    ) &
+    led_job=$!
+  else
+    led_show "$orange"
+  fi
 }
 
 led_flash_green() {
@@ -92,7 +89,7 @@ gdbus monitor --system --dest net.reactivated.Fprint | while IFS= read -r line; 
       if [ "$finger" = any ]; then finger="finger"; fi
       ;;
     *"'finger-needed': <true>"*)
-      led_blink "$retry"
+      led_waiting "$retry"
       matched=false
       if $retry; then
         notify "Fingerprint not recognized" "Place your $finger on the reader again."
