@@ -364,6 +364,7 @@
         "Mod4+Shift+p" = "exec ${pkgs.sway-contrib.grimshot}/bin/grimshot save area";
         "Mod4+Mod1+p" = "exec ${pkgs.sway-contrib.grimshot}/bin/grimshot save output";
         "Mod4+Ctrl+p" = "exec ${pkgs.sway-contrib.grimshot}/bin/grimshot save window";
+        "Mod4+Escape" = "exec loginctl lock-session";
       };
     };
     systemd = {
