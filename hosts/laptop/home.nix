@@ -233,6 +233,10 @@
         GOPATH = "$HOME/code/go";
       };
     };
+    swaylock = {
+      enable = true;
+      settings.color = "4B5C43";
+    };
   };
 
   services = {
@@ -240,6 +244,30 @@
     emacs.enable = true;
     syncthing.enable = true;
     keybase.enable = true;
+    swayidle =
+      let
+        lock = "${config.programs.swaylock.package}/bin/swaylock -f";
+        swaymsg = "${config.wayland.windowManager.sway.package}/bin/swaymsg";
+      in
+      {
+        enable = true;
+        systemdTargets = [ "sway-session.target" ];
+        timeouts = [
+          {
+            timeout = 300;
+            command = lock;
+          }
+          {
+            timeout = 360;
+            command = "${swaymsg} 'output * power off'";
+            resumeCommand = "${swaymsg} 'output * power on'";
+          }
+        ];
+        events = {
+          before-sleep = lock;
+          lock = lock;
+        };
+      };
     kanshi = {
       enable = true;
       systemdTarget = "sway-session.target";
