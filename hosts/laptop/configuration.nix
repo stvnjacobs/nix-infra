@@ -15,6 +15,7 @@
     ./hardware-configuration.nix
     ../../modules/users.nix
     ../../modules/security.nix
+    ../../modules/immich.nix
     (modulesPath + "/hardware/video/displaylink.nix")
   ];
 
