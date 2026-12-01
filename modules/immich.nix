@@ -16,6 +16,11 @@ in
   services.immich = {
     enable = true;
     package = pkgs.unstable.immich;
+    # Matches the day folders that Synology USB Copy creates on the NAS.
+    settings.storageTemplate = {
+      enabled = true;
+      template = "{{y}}-{{MM}}-{{dd}}/{{filename}}";
+    };
   };
 
   fileSystems.${photos} = {
