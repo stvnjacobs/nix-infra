@@ -21,6 +21,9 @@ in
       enabled = true;
       template = "{{y}}-{{MM}}-{{dd}}/{{filename}}";
     };
+    # Decoding every RAW file for its thumbnails is slow, and the camera's
+    # embedded preview looks the same at thumbnail size.
+    settings.image.extractEmbedded = true;
   };
 
   fileSystems.${photos} = {
