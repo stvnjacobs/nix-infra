@@ -315,6 +315,25 @@
     useRoutingFeatures = "client";
   };
 
+  systemd.services.tailscale-serve-immich = {
+    description = "Serve Immich over HTTPS on the tailnet";
+    after = [
+      "tailscaled.service"
+      "immich-server.service"
+    ];
+    wants = [ "tailscaled.service" ];
+    wantedBy = [ "multi-user.target" ];
+    serviceConfig = {
+      Type = "oneshot";
+      RemainAfterExit = true;
+      # tailscaled rejects serve settings until it has connected.
+      Restart = "on-failure";
+      RestartSec = 5;
+      ExecStart = "${lib.getExe config.services.tailscale.package} serve --bg --https=443 http://localhost:${toString config.services.immich.port}";
+      ExecStop = "${lib.getExe config.services.tailscale.package} serve --https=443 off";
+    };
+  };
+
   services.udev = {
     extraRules = ''
       # HW.1, Nano
