@@ -155,7 +155,8 @@ The final configuration makes these changes:
 - sshd stops listening on port 22.
 - sshd continues to listen on port 2222.
 - knot-rs starts to listen on port 22.
-- nginx starts to serve HTTPS on ports 80 and 443.
+- knot-rs starts to serve HTTPS on port 443, over TCP and over UDP for HTTP/3.
+  It gets its own certificate from Let's Encrypt.
 
 Keep the port 2222 session open until all checks in the next section are successful.
 
@@ -164,10 +165,10 @@ Keep the port 2222 session open until all checks in the next section are success
 Make sure that the required services are active:
 
 ```sh
-ssh -p 2222 root@<ip> 'systemctl is-active knot-rs nginx'
+ssh -p 2222 root@<ip> 'systemctl is-active knot-rs'
 ```
 
-The command must print `active` for both services.
+The command must print `active`.
 
 Check the Knot HTTP endpoints:
 
