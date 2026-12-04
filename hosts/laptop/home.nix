@@ -80,7 +80,10 @@
   };
 
   programs = {
-    ssh.enable = true;
+    ssh = {
+      enable = true;
+      enableDefaultConfig = false;
+    };
     gpg.enable = true;
     fuzzel.enable = true;
     bat.enable = true;
