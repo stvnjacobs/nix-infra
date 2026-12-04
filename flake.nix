@@ -25,6 +25,7 @@
       nixpkgs,
       home-manager,
       tangled-core,
+      nixos-pvm,
       ...
     }:
     let
@@ -61,6 +62,21 @@
             modules = args.modules ++ [ { nixpkgs.flake.source = src.outPath; } ];
           }
         );
+
+      # Stock kernels can't boot under PVM, so the guest gets nixos-pvm's kernel.
+      # Building with tangled-core's nixpkgs keeps the rest as in its stock image.
+      spindleGuest = tangled-core.inputs.nixpkgs.lib.nixosSystem {
+        system = "x86_64-linux";
+        modules = [
+          tangled-core.nixosModules.spindle-nixos
+          nixos-pvm.nixosModules.guest
+          { pvm.guest.enable = true; }
+        ];
+      };
+      spindleImage =
+        tangled-core.inputs.nixpkgs.legacyPackages.x86_64-linux.callPackage
+          "${tangled-core}/nix/pkgs/spindle-nixos-image.nix"
+          { nixosSystem = spindleGuest; };
     in
     {
       # laptop
@@ -100,6 +116,8 @@
       # Linode base image, built from the generic linode host.
       packages.x86_64-linux.linode-image-gz =
         self.nixosConfigurations.linode.config.system.build.images.linode;
+
+      packages.x86_64-linux.spindle-image = spindleImage;
 
       devShells.x86_64-linux.default = nixpkgs.legacyPackages.x86_64-linux.mkShell {
         packages = with nixpkgs.legacyPackages.x86_64-linux; [
