@@ -262,11 +262,11 @@
         "nixpkgs": "nixpkgs"
       },
       "locked": {
-        "lastModified": 1796331818,
-        "narHash": "sha256-evoupleEZ+JcOAhuUdjT210JgYFIz4Qvfq1AFCDH25o=",
+        "lastModified": 1796398683,
+        "narHash": "sha256-/tG4aGu/kC+YILkvuhkvq+wDDHvCU5d/IkhuvV/tBDQ=",
         "ref": "refs/heads/main",
-        "rev": "fda7f4c5b5cfdd948b9b886e41fdeb9cca4c6d24",
-        "revCount": 6,
+        "rev": "6b47f81246d95ac8cecc3b25300aad9934e293f9",
+        "revCount": 8,
         "type": "git",
         "url": "https://tangled.org/jacobs.land/nixos-pvm"
       },
@@ -277,16 +277,16 @@
     },
     "nixpkgs": {
       "locked": {
-        "lastModified": 1791143449,
-        "narHash": "sha256-9+n3ReS2y9xS199LoJjKUWHwZrISGHWgkD/LUZTDZyA=",
+        "lastModified": 1796288735,
+        "narHash": "sha256-T8KUB70oTLD9fjeCP0yS2gNVD4FiVTParnFUtZy42oI=",
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "0d9e9b832d03ac387417e16ce1febf73b2e631e1",
+        "rev": "dd3cfcafd3168dacca0c76edcb40f60247041ade",
         "type": "github"
       },
       "original": {
         "owner": "NixOS",
-        "ref": "nixos-26.05",
+        "ref": "nixos-26.11",
         "repo": "nixpkgs",
         "type": "github"
       }
