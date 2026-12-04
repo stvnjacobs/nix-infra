@@ -98,8 +98,8 @@
       # TODO: drop this plugin once `pkgs.unstable.claude-code`'s bin/claude
       # no longer sets LD_LIBRARY_PATH (NixOS/nixpkgs#584726, which waits on
       # the patchelf 0.19.3 update in NixOS/nixpkgs#582116).
-      plugins = [
-        (pkgs.linkFarm "claude-unset-ld-library-path" {
+      plugins.unset-ld-library-path =
+        pkgs.linkFarm "claude-unset-ld-library-path" {
           ".claude-plugin/plugin.json" = pkgs.writeText "plugin.json" (
             builtins.toJSON { name = "unset-ld-library-path"; }
           );
@@ -121,8 +121,7 @@
               ];
             }
           );
-        })
-      ];
+        };
     };
 
     # Settings from https://github.com/mrzool/bash-sensible
