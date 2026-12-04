@@ -15,6 +15,8 @@
     };
     tangled-core.url = "git+https://tangled.org/tangled.org/core";
     tg.url = "git+https://tangled.org/aly.codes/tg";
+    # Its nixpkgs must not follow ours: the kernels are built from its own pin.
+    nixos-pvm.url = "git+https://tangled.org/jacobs.land/nixos-pvm";
   };
 
   outputs =
