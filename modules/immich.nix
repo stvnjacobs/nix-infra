@@ -2,20 +2,13 @@
 #
 # The external library's import path is stored in Immich's database, so keep
 # the mount point the same on whichever host imports this module.
-{ inputs, pkgs, ... }:
+{ ... }:
 let
   photos = "/srv/nas/photo";
 in
 {
-  # Immich 2 in nixos-26.05 is end of life and has open CVEs. Its module also
-  # differs from the one that ships with Immich 3, so both come from unstable.
-  # TODO: drop these and the package override once nixpkgs is on 26.11.
-  disabledModules = [ "services/web-apps/immich.nix" ];
-  imports = [ "${inputs.nixpkgs-unstable}/nixos/modules/services/web-apps/immich.nix" ];
-
   services.immich = {
     enable = true;
-    package = pkgs.unstable.immich;
     # Matches the day folders that Synology USB Copy creates on the NAS.
     settings.storageTemplate = {
       enabled = true;
