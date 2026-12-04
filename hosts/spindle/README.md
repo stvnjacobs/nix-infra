@@ -125,11 +125,11 @@ journalctl -fu spindle
 
 ## Notes and limitations
 
-- **Docker is back.** The upstream module enables Docker for
-  `engine: nixery` workflows; the PVM host kernel has nixpkgs' common config,
-  including the nf_tables support Docker's `iptables` needs. Nixery
-  containers are not counted in `limits.total`, so they compete with microVMs
-  for the host's remaining memory.
+- **Docker.** The upstream module enables Docker for `engine: nixery`
+  workflows. The PVM host kernel has nixpkgs' common config, including the
+  nf_tables support Docker's `iptables` needs. Nixery containers are not
+  counted in `limits.total`, so they compete with microVMs for the host's
+  remaining memory.
 - **Host kernel options.** The host kernel comes with nixpkgs' common config,
   which has what spindle needs: `TUN` (a module) for slirp4netns,
   `CFS_BANDWIDTH` for cgroup v2 `cpu.max` workflow CPU limits, and `USER_NS`
@@ -155,11 +155,11 @@ journalctl -fu spindle
   substitutes but never boots. `switch-to-configuration test` keeps the
   running PVM kernel. Modules loaded after that come from kmod's search path:
   `/run/booted-system/kernel-modules` first, then
-  `/run/current-system/kernel-modules`. Because the guest kernel is now
-  modular, this matters (Docker in the guest needs overlay, bridge and
-  `nf_*`), and it has not been tested end to end. Modules from the rebuilt
-  config's `boot.extraModulePackages` are built for the stock kernel and do
-  not load.
+  `/run/current-system/kernel-modules`. Docker in the guest loads overlay,
+  bridge and `nf_*` this way, and it works: the `docker-in-guest.yml` workflow
+  in `jacobs.land/pvm-spindle-test` passed on 2026-11-19 and 2026-12-03.
+  Modules from the rebuilt config's `boot.extraModulePackages` are built for
+  the stock kernel and do not load.
 - **Jetstream at boot.** spindle retries Jetstream without backoff, so the
   service waits for `network-online.target`.
 
