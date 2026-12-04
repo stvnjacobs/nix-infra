@@ -91,6 +91,34 @@ in
     '';
   };
 
+  # A new spindle migrates its database on start, and the migrations are
+  # one-way. Snapshot it first, but only when the package changed, so plain
+  # restarts and reboots don't pile up copies.
+  systemd.services.spindle-db-snapshot = {
+    description = "snapshot the spindle database before a new spindle migrates it";
+    # If the snapshot fails, the new spindle must not start and migrate.
+    requiredBy = [ "spindle.service" ];
+    before = [ "spindle.service" ];
+    serviceConfig.Type = "oneshot";
+    path = [
+      pkgs.sqlite
+      pkgs.coreutils
+      pkgs.findutils
+    ];
+    script = ''
+      umask 077
+      db=${cfg.server.dbPath}
+      dir=/var/lib/spindle-snapshots
+      stamp="$dir/package"
+      mkdir -p "$dir"
+      test -e "$db" || exit 0
+      test "$(cat "$stamp" 2>/dev/null)" = ${cfg.package} && exit 0
+      sqlite3 "$db" ".backup '$dir/spindle-$(date +%Y%m%dT%H%M%S).db'"
+      echo ${cfg.package} > "$stamp"
+      ls -1t "$dir"/spindle-*.db | tail -n +6 | xargs -r rm --
+    '';
+  };
+
   systemd.services.spindle = {
     wants = [ "network-online.target" ];
     after = [ "network-online.target" ];
