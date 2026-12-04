@@ -113,6 +113,18 @@
         ];
       };
 
+      # spindle
+      nixosConfigurations.spindle = patchedNixosSystem nixpkgs {
+        specialArgs = {
+          inherit spindleImage;
+        };
+        modules = [
+          ./hosts/spindle/configuration.nix
+          tangled-core.nixosModules.spindle
+          nixos-pvm.nixosModules.host
+        ];
+      };
+
       # Linode base image, built from the generic linode host.
       packages.x86_64-linux.linode-image-gz =
         self.nixosConfigurations.linode.config.system.build.images.linode;
