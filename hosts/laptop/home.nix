@@ -369,12 +369,7 @@
         "Mod4+Escape" = "exec loginctl lock-session";
       };
     };
-    systemd = {
-      enable = true;
-      # Polkit agents such as soteria need it to register for this session.
-      # mkOptionDefault appends to the module's default list instead of replacing it.
-      variables = lib.mkOptionDefault [ "XDG_SESSION_ID" ];
-    };
+    systemd.enable = true;
   };
 
   # Bound to sway rather than graphical-session.target because full desktops
