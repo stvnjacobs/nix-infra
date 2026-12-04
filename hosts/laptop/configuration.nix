@@ -16,6 +16,7 @@
     ../../modules/users.nix
     ../../modules/security.nix
     ../../modules/immich.nix
+    ../../modules/sway.nix
     (modulesPath + "/hardware/video/displaylink.nix")
   ];
 
@@ -247,12 +248,6 @@
 
     man-db.enable = false;
     mandoc.enable = true;
-  };
-
-  # sway
-  programs.sway = {
-    enable = true;
-    wrapperFeatures.gtk = true;
   };
 
   # libvirt
