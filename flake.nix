@@ -17,6 +17,10 @@
     tg.url = "git+https://tangled.org/aly.codes/tg";
     # Its nixpkgs must not follow ours: the kernels are built from its own pin.
     nixos-pvm.url = "git+https://tangled.org/jacobs.land/nixos-pvm";
+    rex = {
+      url = "https://pkgs.superlogical.com/rex/nix/stable.tar.gz";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs =
@@ -91,6 +95,7 @@
           {
             home-manager.useGlobalPkgs = true;
             home-manager.useUserPackages = true;
+            home-manager.sharedModules = [ inputs.rex.homeManagerModules.default ];
           }
         ];
       };
