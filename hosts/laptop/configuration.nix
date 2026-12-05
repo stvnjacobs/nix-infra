@@ -168,6 +168,7 @@
     pkgs.intel-media-driver
     # oneVPL needs this to run QuickSync on Tiger Lake and newer.
     pkgs.vpl-gpu-rt
+    pkgs.intel-compute-runtime
   ];
   # Enable touchpad support (enabled default in most desktopManager).
   # services.xserver.libinput.enable = true;
