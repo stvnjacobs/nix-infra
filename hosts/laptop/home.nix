@@ -79,6 +79,11 @@
     };
   };
 
+  services.rex = {
+    enable = true;
+    tailscale.enable = true;
+  };
+
   programs = {
     ssh = {
       enable = true;
