@@ -41,6 +41,9 @@
                   # TODO: drop this once the unstable ladybird passes ANV_ and RADV_
                   # variables to its GPU helpers.
                   ../patches/ladybird-gpu-helper-env.patch
+                  # TODO: drop this once the unstable ladybird's sandbox allows
+                  # fadvise64.
+                  ../patches/ladybird-sandbox-fadvise.patch
                 ];
                 # TODO: drop this once Mesa offers ANV video decoding by default.
                 # Mesa offers video decoding on Intel GPUs only to programs that set
