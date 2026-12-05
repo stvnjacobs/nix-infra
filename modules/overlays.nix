@@ -57,6 +57,9 @@
               });
             })).overrideAttrs
               (old: {
+                # TODO: drop this once nixpkgs' ladybird sandbox allows VA-API drivers
+                # from the Nix store.
+                patches = (old.patches or [ ]) ++ [ ../patches/ladybird-sandbox-vaapi.patch ];
                 # TODO: drop this once Mesa offers ANV video decoding by default.
                 # Mesa offers video decoding on Intel GPUs only to programs that set
                 # ANV_DEBUG to include video-decode.

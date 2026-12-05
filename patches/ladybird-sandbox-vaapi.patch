@@ -1,0 +1,61 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Steven Jacobs <stjacobs@fastmail.fm>
+Date: Fri, 4 Dec 2026 23:32:44 -0500
+Subject: [PATCH] LibSandbox: Let VA-API drivers from the Nix store load
+
+libva opens its driver after Landlock is in place, from
+/run/opengl-driver/lib/dri on NixOS, or from LIBVA_DRIVERS_PATH. Each
+driver there links into its own store path. The Nix driver rules only
+reached drivers named by EGL and Vulkan manifests and the _dri.so
+modules beside them, so a driver outside Mesa, such as Intel's iHD,
+was refused and VA-API failed to initialize in the video helper.
+
+Allow each _drv_video.so in libva's search path, with the libraries
+that it links against, in the same way as the manifest drivers.
+---
+ Libraries/LibSandbox/GpuDriverPaths.cpp | 25 +++++++++++++++++++++++++
+ 1 file changed, 25 insertions(+)
+
+diff --git a/Libraries/LibSandbox/GpuDriverPaths.cpp b/Libraries/LibSandbox/GpuDriverPaths.cpp
+index 071a65c8..df029943 100644
+--- a/Libraries/LibSandbox/GpuDriverPaths.cpp
++++ b/Libraries/LibSandbox/GpuDriverPaths.cpp
+@@ -149,6 +149,30 @@ static ErrorOr<void> add_nix_driver_library_paths(Vector<PathRule>& paths, ByteS
+     return {};
+ }
+ 
++// libva opens its driver after Landlock is in place, and no manifest names it. On Nix the driver in the search path is
++// a link into its own store path, so we follow it there along with the libraries that it links against.
++static ErrorOr<void> add_nix_vaapi_driver_paths(Vector<PathRule>& paths)
++{
++    auto search_path = Core::Environment::get("LIBVA_DRIVERS_PATH"sv);
++    auto directories = search_path.has_value() && !search_path->is_empty() ? *search_path : "@NIX_DRIVER_LINK@/lib/dri"sv;
++
++    NixDriverLibraries nix_drivers;
++    auto flags = static_cast<Core::DirIterator::Flags>(Core::DirIterator::SkipDots | Core::DirIterator::NoStat);
++    for (auto directory : directories.split_view(':')) {
++        auto metadata = Core::System::stat(directory);
++        if (metadata.is_error() || !S_ISDIR(metadata.value().st_mode))
++            continue;
++        TRY(Core::Directory::for_each_entry(directory, flags, [&](Core::DirectoryEntry const& entry, Core::Directory const&) -> ErrorOr<IterationDecision> {
++            if (!entry.name.ends_with("_drv_video.so"sv))
++                return IterationDecision::Continue;
++            if (auto driver = resolve_nix_store_path(LexicalPath::join(directory, entry.name).string()); driver.has_value())
++                TRY(add_nix_driver_library_paths(paths, driver.release_value(), nix_drivers));
++            return IterationDecision::Continue;
++        }));
++    }
++    return {};
++}
++
+ // A driver or layer manifest names the library that the loader opens. A bare name is found by the dynamic loader in
+ // the library directories, which are already allowed. A path, which may be relative to the manifest, can be anywhere.
+ static ErrorOr<void> add_manifest_library_paths(Vector<PathRule>& paths, StringView manifest_path, NixDriverLibraries* nix_drivers)
+@@ -298,6 +322,7 @@ ErrorOr<void> add_gpu_driver_paths(Vector<PathRule>& paths)
+     TRY(add_path_if_exists(paths, "/etc/egl"sv, PathRule::Access::ReadOnly));
+     TRY(add_path_if_exists(paths, "/usr/share/egl"sv, PathRule::Access::ReadOnly));
+     TRY(add_loader_manifest_paths(paths));
++    TRY(add_nix_vaapi_driver_paths(paths));
+ 
+     // NB: GPU drivers read these while they set up and while they run. They used to do the setup before Landlock was in
+     //     place, and in threads that it never confined.
