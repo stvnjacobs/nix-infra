@@ -162,6 +162,9 @@
   };
 
   hardware.keyboard.qmk.enable = true;
+
+  # Mesa has no VA-API driver for Intel GPUs.
+  hardware.graphics.extraPackages = [ pkgs.intel-media-driver ];
   # Enable touchpad support (enabled default in most desktopManager).
   # services.xserver.libinput.enable = true;
 
