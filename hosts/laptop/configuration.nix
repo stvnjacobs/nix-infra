@@ -170,6 +170,9 @@
     pkgs.vpl-gpu-rt
     pkgs.intel-compute-runtime
   ];
+
+  # Immich runs its machine learning and video transcoding on the GPU.
+  services.immich.accelerationDevices = [ "/dev/dri/renderD128" ];
   # Enable touchpad support (enabled default in most desktopManager).
   # services.xserver.libinput.enable = true;
 
