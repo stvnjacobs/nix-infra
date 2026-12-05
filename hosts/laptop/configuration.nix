@@ -163,8 +163,12 @@
 
   hardware.keyboard.qmk.enable = true;
 
-  # Mesa has no VA-API driver for Intel GPUs.
-  hardware.graphics.extraPackages = [ pkgs.intel-media-driver ];
+  hardware.graphics.extraPackages = [
+    # Mesa has no VA-API driver for Intel GPUs.
+    pkgs.intel-media-driver
+    # oneVPL needs this to run QuickSync on Tiger Lake and newer.
+    pkgs.vpl-gpu-rt
+  ];
   # Enable touchpad support (enabled default in most desktopManager).
   # services.xserver.libinput.enable = true;
 
