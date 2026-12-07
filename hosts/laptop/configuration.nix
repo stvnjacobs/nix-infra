@@ -214,6 +214,7 @@
     jq
     bc
     brightnessctl
+    framework-tool
     fd
     file
     fzf
