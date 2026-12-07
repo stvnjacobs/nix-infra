@@ -332,6 +332,38 @@
     };
   };
 
+  # TODO: remove ec-console-log when docked boots with a dead keyboard are fixed
+  #
+  # Holding the power button does not reset the EC, and the kernel first reads
+  # its console after the disk is unlocked. A boot that fails before then
+  # leaves its EC log for the next boot to pick up.
+  systemd.services.ec-console-log = {
+    description = "Copy the embedded controller's console into the journal";
+    after = [ "sys-kernel-debug.mount" ];
+    wantedBy = [ "multi-user.target" ];
+    # The console file appears only after the cros_ec driver has loaded.
+    startLimitIntervalSec = 0;
+    serviceConfig = {
+      ExecStart = lib.getExe (
+        pkgs.writeShellApplication {
+          name = "ec-console-log";
+          runtimeInputs = [ pkgs.gnugrep ];
+          # The EC logs every host command it gets. The kernel reads the
+          # console (0x97, 0x98) every 10 seconds and asks for the PD log
+          # (0x115) every minute, which this EC rejects. Together they would
+          # bury everything else.
+          text = ''
+            grep --line-buffered -vE '^\+*\[[0-9.]+ HC 0x(9[78]|115)( err 1)?\]$' \
+              /sys/kernel/debug/cros_ec/console_log
+          '';
+        }
+      );
+      Restart = "always";
+      RestartSec = 5;
+      SyslogIdentifier = "ec-console";
+    };
+  };
+
   services.udev = {
     extraRules = ''
       # HW.1, Nano
