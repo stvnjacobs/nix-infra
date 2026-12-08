@@ -182,7 +182,11 @@
 
   home-manager.users.steven = import ./home.nix;
 
-  programs.firefox.enable = true;
+  programs.firefox = {
+    enable = true;
+    # Firefox draws its own GTK dialog unless told to ask the portal.
+    preferences."widget.use-xdg-desktop-portal.file-picker" = 1;
+  };
 
   programs.obs-studio = {
     enable = true;
