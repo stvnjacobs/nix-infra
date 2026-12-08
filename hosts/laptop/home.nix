@@ -74,6 +74,20 @@
       };
   };
 
+  # `nas` is the Tailscale name, so the share mounts at home and away.
+  xdg.configFile."gtk-3.0/bookmarks" = {
+    # The file predates Home Manager.
+    force = true;
+    text = ''
+      file://${config.home.homeDirectory}/Documents
+      file://${config.home.homeDirectory}/Music
+      file://${config.home.homeDirectory}/Pictures
+      file://${config.home.homeDirectory}/Videos
+      file://${config.home.homeDirectory}/Downloads
+      smb://nas/home/ NAS home
+    '';
+  };
+
   editorconfig = {
     enable = true;
     settings = {
