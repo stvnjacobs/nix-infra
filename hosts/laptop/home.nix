@@ -11,6 +11,10 @@
     # nixos-26.11 channel includes it.
     (pkgs.obsidian.override { electron = pkgs.electron_43; })
     pkgs.unstable.opencode
+    pkgs.unstable.jujutsu
+    pkgs.pinned.xan
+    pkgs.unstable.zed-editor
+    pkgs.unstable.zmx
     pkgs.discord
     pkgs.slack
     # Developer Edition doesn't read the system Firefox policies, so the

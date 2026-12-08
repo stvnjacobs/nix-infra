@@ -244,14 +244,6 @@
     buildah
     skopeo
 
-    # TODO: move jujutsu, xan, zed-editor and zmx to Home Manager.
-    # They are steven's tools, not the system's. They were added here before
-    # Home Manager could use pkgs.unstable.
-    pkgs.unstable.jujutsu
-    pkgs.pinned.xan
-    pkgs.unstable.zed-editor
-    pkgs.unstable.zmx
-
     # photo/video
     losslesscut-bin
 
