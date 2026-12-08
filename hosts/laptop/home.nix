@@ -9,7 +9,13 @@
     pkgs.unstable.opencode
     pkgs.discord
     pkgs.slack
-    pkgs.firefox-devedition
+    # Developer Edition doesn't read the system Firefox policies, so the
+    # portal file picker has to be set on this package too.
+    (pkgs.firefox-devedition.override {
+      extraPrefs = ''
+        lockPref("widget.use-xdg-desktop-portal.file-picker", 1);
+      '';
+    })
     pkgs.patched.ladybird
     pkgs.gh
     pkgs.flakes.tg
