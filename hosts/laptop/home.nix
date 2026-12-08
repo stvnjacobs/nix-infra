@@ -229,7 +229,7 @@
       '';
     };
 
-    # TODO: mail accounts
+    # TODO: set up mail accounts in Home Manager.
     # inspiration: https://github.com/averyanalex/dotfiles/blob/main/profiles/mail.nix
     thunderbird = {
       enable = true;
