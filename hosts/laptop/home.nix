@@ -76,8 +76,6 @@
 
   # `nas` is the Tailscale name, so the share mounts at home and away.
   xdg.configFile."gtk-3.0/bookmarks" = {
-    # The file predates Home Manager.
-    force = true;
     text = ''
       file://${config.home.homeDirectory}/Documents
       file://${config.home.homeDirectory}/Music
