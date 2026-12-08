@@ -4,10 +4,11 @@
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
     nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixos-unstable";
+    # TODO: drop the nixpkgs-unstable-prev-xan input and its `pinned.xan` entry.
     # xan's zstd-sys dependency fails to build on nixpkgs-unstable, which hit a
     # pkg-config probe regression (NixOS/nixpkgs#585001, #585245, #585145).
-    # TODO: drop this input and `pinned.xan` in modules/overlays.nix once
-    # `nix build github:NixOS/nixpkgs/nixos-unstable#xan` succeeds again.
+    # Both can go once `nix build github:NixOS/nixpkgs/nixos-unstable#xan`
+    # succeeds again. The `pinned.xan` entry is in modules/overlays.nix.
     nixpkgs-unstable-prev-xan.url = "github:NixOS/nixpkgs/7fd4004d0511991fff3a0524856a9be09e28c5f0";
     home-manager = {
       url = "github:nix-community/home-manager/release-26.11";

@@ -119,12 +119,13 @@
       enable = true;
       package = pkgs.unstable.claude-code;
       mcpServers.tangled.command = "${pkgs.flakes.tgmcp}/bin/tgmcp";
+      # TODO: drop claude's unset-ld-library-path plugin (NixOS/nixpkgs#584726).
       # The nixpkgs wrapper puts alsa-lib on LD_LIBRARY_PATH for voice mode,
       # and every command Claude runs inherits it. Programs from an older
-      # nixpkgs then load that libasound and fail on its newer glibc.
-      # TODO: drop this plugin once `pkgs.unstable.claude-code`'s bin/claude
-      # no longer sets LD_LIBRARY_PATH (NixOS/nixpkgs#584726, which waits on
-      # the patchelf 0.19.3 update in NixOS/nixpkgs#582116).
+      # nixpkgs then load that libasound and fail on its newer glibc. The
+      # plugin can go once `pkgs.unstable.claude-code`'s bin/claude no longer
+      # sets LD_LIBRARY_PATH. That PR waits on the patchelf 0.19.3 update in
+      # NixOS/nixpkgs#582116.
       plugins.unset-ld-library-path =
         pkgs.linkFarm "claude-unset-ld-library-path" {
           ".claude-plugin/plugin.json" = pkgs.writeText "plugin.json" (

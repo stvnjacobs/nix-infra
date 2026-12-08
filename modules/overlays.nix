@@ -50,19 +50,22 @@
         patched = {
           ladybird =
             (final.unstable.ladybird.override (prev: {
-              # TODO: drop this once FFmpeg asks for AV1 film grain only when
-              # the stream has grain.
+              # TODO: drop ffmpeg-vulkan-av1-film-grain.patch from ladybird.
+              # It can go once FFmpeg asks for AV1 film grain only when the
+              # stream has grain.
               ffmpeg = prev.ffmpeg.overrideAttrs (old: {
                 patches = (old.patches or [ ]) ++ [ ../patches/ffmpeg-vulkan-av1-film-grain.patch ];
               });
             })).overrideAttrs
               (old: {
-                # TODO: drop this once nixpkgs' ladybird sandbox allows VA-API drivers
+                # TODO: drop ladybird-sandbox-vaapi.patch from ladybird.
+                # It can go once nixpkgs' ladybird sandbox allows VA-API drivers
                 # from the Nix store.
                 patches = (old.patches or [ ]) ++ [ ../patches/ladybird-sandbox-vaapi.patch ];
-                # TODO: drop this once Mesa offers ANV video decoding by default.
+                # TODO: drop ladybird's ANV_DEBUG=video-decode wrapper default.
                 # Mesa offers video decoding on Intel GPUs only to programs that set
-                # ANV_DEBUG to include video-decode.
+                # ANV_DEBUG to include video-decode. This can go once Mesa offers
+                # ANV video decoding by default.
                 qtWrapperArgs = (old.qtWrapperArgs or [ ]) ++ [
                   "--set-default"
                   "ANV_DEBUG"
