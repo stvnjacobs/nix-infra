@@ -302,6 +302,12 @@
   # networking.firewall.enable = false;
 
   services.fwupd.enable = true;
+  # TODO: drop HandleLidSwitchExternalPower once docked boots stop suspending at startup
+  #
+  # Docked boots have read the lid as closed when logind starts, and logind
+  # suspends before the external display shows up to count as docked.
+  # Closing the lid on a charger no longer suspends while this is set.
+  services.logind.settings.Login.HandleLidSwitchExternalPower = "ignore";
   services.fprintd.enable = true;
   # The polkit dialog shows no fingerprint prompt, so a password typed into it
   # is checked only after the fingerprint reader gives up.
