@@ -362,6 +362,44 @@
     };
   };
 
+  # TODO: remove lid-state-log when docked boots that suspend at startup are fixed
+  #
+  # It records what the lid and displays read just before logind decides
+  # whether to suspend. It must not hold logind up for long, so it gives up
+  # waiting for the lid after a few seconds.
+  systemd.services.lid-state-log = {
+    description = "Log the lid, AC and display state before logind starts";
+    before = [ "systemd-logind.service" ];
+    wantedBy = [ "systemd-logind.service" ];
+    serviceConfig = {
+      Type = "oneshot";
+      ExecStart = lib.getExe (
+        pkgs.writeShellApplication {
+          name = "lid-state-log";
+          text = ''
+            lid=/proc/acpi/button/lid/LID0/state
+            for _ in $(seq 50); do
+              [ -e "$lid" ] && break
+              sleep 0.1
+            done
+            if [ -e "$lid" ]; then
+              echo "lid: $(tr -s ' ' < "$lid")"
+            else
+              echo "lid: $lid not present"
+            fi
+            for f in /sys/class/power_supply/*/online; do
+              echo "$f: $(cat "$f")"
+            done
+            for f in /sys/class/drm/card*-*/status; do
+              echo "$f: $(cat "$f")"
+            done
+          '';
+        }
+      );
+      SyslogIdentifier = "lid-state";
+    };
+  };
+
   services.udev = {
     extraRules = ''
       # HW.1, Nano
