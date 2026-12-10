@@ -174,11 +174,11 @@ Check the Knot HTTP endpoints:
 
 ```sh
 curl --fail-with-body --silent --show-error https://knot.jacobs.land/xrpc/_health
-curl --fail-with-body --silent --show-error https://knot.jacobs.land/xrpc/sh.tangled.owner
+curl --fail-with-body --silent --show-error https://knot.jacobs.land/xrpc/org.tangled.knot.describeKnot
 curl --fail-with-body --silent --show-error https://knot.jacobs.land/.well-known/did.json
 ```
 
-The `sh.tangled.owner` response must contain the first DID in `server.admins`. The Tangled appview uses this value when you register the Knot.
+The `describeKnot` response must have the `did` `did:web:knot.jacobs.land` and the Knot's `version`.
 
 Make sure that the Knot SSH service answers on port 22:
 
