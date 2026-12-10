@@ -88,6 +88,8 @@
     programs.khal.enable = true;
     programs.khard.enable = true;
 
+    home.packages = [ pkgs.libsecret ];
+
     programs.todoman = {
       enable = true;
       glob = "*/*";
