@@ -12,6 +12,9 @@
           type = "caldav";
           url = "https://caldav.fastmail.com/";
           userName = "stjacobs@fastmail.fm";
+          # The keyring entry is not created by this config. Store a Fastmail
+          # app password with CalDAV access by running
+          # secret-tool store --label='Fastmail CalDAV' service fastmail-caldav
           passwordCommand = [
             "${pkgs.libsecret}/bin/secret-tool"
             "lookup"
@@ -46,6 +49,9 @@
           type = "carddav";
           url = "https://carddav.fastmail.com/";
           userName = "stjacobs@fastmail.fm";
+          # The keyring entry is not created by this config. Store a Fastmail
+          # app password with CardDAV access by running
+          # secret-tool store --label='Fastmail CardDAV' service fastmail-carddav
           passwordCommand = [
             "${pkgs.libsecret}/bin/secret-tool"
             "lookup"
