@@ -79,11 +79,11 @@ immediately, run `systemctl start acme-order-renew-spindle.jacobs.land`.
 Check the endpoint:
 
 ```bash
-curl --fail-with-body https://spindle.jacobs.land/xrpc/sh.tangled.owner
+curl --fail-with-body https://spindle.jacobs.land/xrpc/org.tangled.spindle.describeSpindle
 ```
 
-The response must contain the owner DID from `modules/spindle.nix`. The
-appview checks this value when you register the spindle.
+The response must have the `did` `did:web:spindle.jacobs.land` and the
+spindle's `version`.
 
 Check the DID document:
 
