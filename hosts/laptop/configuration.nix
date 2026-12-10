@@ -17,6 +17,7 @@
     ../../modules/security.nix
     ../../modules/immich.nix
     ../../modules/sway.nix
+    ../../modules/pim.nix
     (modulesPath + "/hardware/video/displaylink.nix")
   ];
 

@@ -1,0 +1,53 @@
+{ pkgs, ... }:
+{
+  home-manager.users.steven = {
+    accounts.calendar = {
+      basePath = ".local/share/calendars";
+
+      accounts.fastmail = {
+        primary = true;
+        primaryCollection = "Personal";
+        local.fileExt = "ics";
+        remote = {
+          type = "caldav";
+          url = "https://caldav.fastmail.com/";
+          userName = "stjacobs@fastmail.fm";
+          passwordCommand = [
+            "${pkgs.libsecret}/bin/secret-tool"
+            "lookup"
+            "service"
+            "fastmail-caldav"
+          ];
+        };
+
+        pimsync = {
+          enable = true;
+          extraPairDirectives = [
+            {
+              name = "collections";
+              params = [ "all" ];
+            }
+          ];
+        };
+
+        khal = {
+          enable = true;
+          type = "discover";
+        };
+      };
+    };
+
+    programs.pimsync.enable = true;
+    services.pimsync.enable = true;
+
+    programs.khal.enable = true;
+
+    programs.todoman = {
+      enable = true;
+      glob = "*/*";
+      extraConfig = ''
+        default_list = "Personal (To Dos)"
+      '';
+    };
+  };
+}
