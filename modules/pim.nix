@@ -37,10 +37,50 @@
       };
     };
 
+    accounts.contact = {
+      basePath = ".local/share/contacts";
+
+      accounts.fastmail = {
+        local.fileExt = "vcf";
+        remote = {
+          type = "carddav";
+          url = "https://carddav.fastmail.com/";
+          userName = "stjacobs@fastmail.fm";
+          passwordCommand = [
+            "${pkgs.libsecret}/bin/secret-tool"
+            "lookup"
+            "service"
+            "fastmail-carddav"
+          ];
+        };
+
+        pimsync = {
+          enable = true;
+          extraPairDirectives = [
+            {
+              name = "collections";
+              params = [ "all" ];
+            }
+          ];
+        };
+
+        khal = {
+          enable = true;
+          collections = [ "Default" ];
+        };
+
+        khard = {
+          enable = true;
+          type = "discover";
+        };
+      };
+    };
+
     programs.pimsync.enable = true;
     services.pimsync.enable = true;
 
     programs.khal.enable = true;
+    programs.khard.enable = true;
 
     programs.todoman = {
       enable = true;
