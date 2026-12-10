@@ -204,7 +204,8 @@ Back up these items as one recovery set:
 - `/var/lib/knot/sealed-keys`
 - `/var/lib/knot/repos/`
 - `/var/lib/knot/ssh_host_key`
+- `/var/lib/knot/ssh_host_key.ssh-mldsa44-ed25519`
 
-The `repos` directory contains all Git repositories and Knot access-control data. The sealed-key file and the master key are both necessary to prove repository ownership to atproto. The SSH host key keeps the same server identity after a restore.
+The `repos` directory contains all Git repositories and Knot access-control data. The sealed-key file and the master key are both necessary to prove repository ownership to atproto. The two SSH host keys, one classical and one post-quantum, keep the same server identity after a restore.
 
 Store the recovery set separately from the server. Update the backup after Knot data changes. Test the restore procedure.
