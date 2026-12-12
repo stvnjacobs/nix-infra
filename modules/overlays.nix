@@ -48,6 +48,19 @@
         };
 
         patched = {
+          khal = final.khal.override (prev: {
+            python3Packages = prev.python3Packages.overrideScope (
+              _: pyPrev: {
+                # TODO: drop icalendar-vcard3-short-fields.patch from khal.
+                # It can go once icalendar parses vCard 3.0 N and ADR values with
+                # omitted trailing fields.
+                icalendar = pyPrev.icalendar.overridePythonAttrs (old: {
+                  patches = (old.patches or [ ]) ++ [ ../patches/icalendar-vcard3-short-fields.patch ];
+                });
+              }
+            );
+          });
+
           ladybird =
             (final.unstable.ladybird.override (prev: {
               # TODO: drop ffmpeg-vulkan-av1-film-grain.patch from ladybird.

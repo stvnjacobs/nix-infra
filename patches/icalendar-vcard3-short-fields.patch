@@ -1,0 +1,99 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Steven Jacobs <stjacobs@fastmail.fm>
+Date: Fri, 11 Dec 2026 22:58:25 -0500
+Subject: [PATCH] accept vCard 3.0 N and ADR values with omitted trailing
+ fields
+
+vN.from_ical and vAdr.from_ical reject any value that does not have
+exactly five or seven fields, which is the rule in RFC 6350. RFC 2426
+lets a vCard 3.0 N or ADR value omit trailing fields, and clients such as
+iOS and Fastmail write values like "Doe;John" and ";;123 Main St".
+Parsing such a card fails outright, so khal drops the whole contact from
+its birthdays calendar.
+
+Pad a short value with empty fields and keep rejecting too many.
+---
+ src/icalendar/prop/adr.py                       |  8 +++-----
+ src/icalendar/prop/n.py                         |  6 +++---
+ src/icalendar/tests/rfc_6350_vcard/test_vAdr.py | 11 +++++++++++
+ src/icalendar/tests/rfc_6350_vcard/test_vN.py   |  9 +++++++++
+ 4 files changed, 26 insertions(+), 8 deletions(-)
+
+diff --git a/src/icalendar/prop/adr.py b/src/icalendar/prop/adr.py
+index 8eb2f888..d3d62fc5 100644
+--- a/src/icalendar/prop/adr.py
++++ b/src/icalendar/prop/adr.py
+@@ -112,11 +112,9 @@ class vAdr:
+ 
+         ical = to_unicode(ical)
+         fields = split_on_unescaped_semicolon(ical)
+-        if len(fields) != 7:
+-            raise ValueError(
+-                f"ADR must have exactly 7 fields, got {len(fields)}: {ical}"
+-            )
+-        return AdrFields(*fields)
++        if len(fields) > 7:
++            raise ValueError(f"ADR must have at most 7 fields, got {len(fields)}: {ical}")
++        return AdrFields(*fields, *[""] * (7 - len(fields)))
+ 
+     def __eq__(self, other: object) -> bool:
+         """self == other"""
+diff --git a/src/icalendar/prop/n.py b/src/icalendar/prop/n.py
+index 1058d98f..f4250aa6 100644
+--- a/src/icalendar/prop/n.py
++++ b/src/icalendar/prop/n.py
+@@ -104,9 +104,9 @@ class vN:
+ 
+         ical = to_unicode(ical)
+         fields = split_on_unescaped_semicolon(ical)
+-        if len(fields) != 5:
+-            raise ValueError(f"N must have exactly 5 fields, got {len(fields)}: {ical}")
+-        return NFields(*fields)
++        if len(fields) > 5:
++            raise ValueError(f"N must have at most 5 fields, got {len(fields)}: {ical}")
++        return NFields(*fields, *[""] * (5 - len(fields)))
+ 
+     def __eq__(self, other: object) -> bool:
+         """self == other"""
+diff --git a/src/icalendar/tests/rfc_6350_vcard/test_vAdr.py b/src/icalendar/tests/rfc_6350_vcard/test_vAdr.py
+index 044f4b39..404563fa 100644
+--- a/src/icalendar/tests/rfc_6350_vcard/test_vAdr.py
++++ b/src/icalendar/tests/rfc_6350_vcard/test_vAdr.py
+@@ -76,6 +76,17 @@ class TestVAdrSerialization:
+             "", "", "123 Main St", "Springfield", "IL", "62701", "USA"
+         )
+ 
++    def test_adr_from_ical_pads_vcard3_short_form(self):
++        """vCard 3.0 allows ADR to omit trailing fields."""
++        assert vAdr.from_ical(";;123 Main St") == AdrFields(
++            "", "", "123 Main St", "", "", "", ""
++        )
++
++    def test_adr_from_ical_rejects_too_many_fields(self):
++        """ADR has at most 7 fields."""
++        with pytest.raises(ValueError, match="at most 7 fields"):
++            vAdr.from_ical("a;b;c;d;e;f;g;h")
++
+     def test_adr_round_trip(self):
+         """ADR survives round-trip through to_ical and from_ical."""
+         original = AdrFields("", "", "123 Main St", "Springfield", "IL", "62701", "USA")
+diff --git a/src/icalendar/tests/rfc_6350_vcard/test_vN.py b/src/icalendar/tests/rfc_6350_vcard/test_vN.py
+index 03be4c1d..2107a5ae 100644
+--- a/src/icalendar/tests/rfc_6350_vcard/test_vN.py
++++ b/src/icalendar/tests/rfc_6350_vcard/test_vN.py
+@@ -69,6 +69,15 @@ class TestVNSerialization:
+         assert isinstance(result, NFields)
+         assert result == NFields("Doe", "John", "M.", "Dr.", "Jr.")
+ 
++    def test_n_from_ical_pads_vcard3_short_form(self):
++        """vCard 3.0 allows N to omit trailing fields."""
++        assert vN.from_ical("Doe;John") == NFields("Doe", "John", "", "", "")
++
++    def test_n_from_ical_rejects_too_many_fields(self):
++        """N has at most 5 fields."""
++        with pytest.raises(ValueError, match="at most 5 fields"):
++            vN.from_ical("a;b;c;d;e;f")
++
+     def test_n_round_trip(self):
+         """N survives round-trip through to_ical and from_ical."""
+         original = NFields("Doe", "John", "Michael", "Dr.", "Jr.")
