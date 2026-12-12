@@ -85,7 +85,10 @@
     programs.pimsync.enable = true;
     services.pimsync.enable = true;
 
-    programs.khal.enable = true;
+    programs.khal = {
+      enable = true;
+      package = pkgs.patched.khal;
+    };
     programs.khard.enable = true;
 
     home.packages = [ pkgs.libsecret ];
