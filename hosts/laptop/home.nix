@@ -5,11 +5,7 @@
     pkgs.bat
     pkgs.shellcheck
     pkgs.duckdb
-    # TODO: drop the obsidian electron_43 override (NixOS/nixpkgs#597480).
-    # Obsidian 1.15.1 crashes at startup on Electron 44 and later. That PR
-    # pins obsidian's electron to 43, so the override can go once the
-    # nixos-26.11 channel includes it.
-    (pkgs.obsidian.override { electron = pkgs.electron_43; })
+    pkgs.obsidian
     pkgs.unstable.opencode
     pkgs.unstable.jujutsu
     pkgs.pinned.xan

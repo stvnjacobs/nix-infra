@@ -45,6 +45,12 @@
           url = "https://github.com/NixOS/nixpkgs/commit/26c89061defdf737f567f30e6f5799f25c6fbca4.patch";
           hash = "sha256-poesO6LBzRvRTY/tHjrXrtdVXfjdzUvr8eFqm/kc5/4=";
         })
+        # [Backport release-26.11] python3.pkgs.openexr: fix build
+        # https://github.com/NixOS/nixpkgs/pull/601538
+        (pkgs.fetchpatch {
+          url = "https://github.com/NixOS/nixpkgs/compare/6f8e119093c45682fb3610f6ff29362df67c5f75...29fa53578b3e21715385b1face7a3bc7a9dc7bec.diff";
+          hash = "sha256-bBFyq0WZDLxV5Sx53bkal12qvMxDI5s/bL1+EGH4oWw=";
+        })
       ];
 
       # Like `input.lib.nixosSystem`, but evaluated from a patched copy of the
