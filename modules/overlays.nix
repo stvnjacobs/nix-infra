@@ -41,12 +41,6 @@
           }
         );
 
-        # Packages held at an older rev because their current channel build is
-        # broken. Each entry has a TODO and upstream issue in flake.nix.
-        pinned = {
-          inherit (importNixpkgs inputs.nixpkgs-unstable-prev-xan) xan;
-        };
-
         patched = {
           khal = final.khal.override (prev: {
             python3Packages = prev.python3Packages.overrideScope (

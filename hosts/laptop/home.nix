@@ -8,7 +8,7 @@
     pkgs.obsidian
     pkgs.unstable.opencode
     pkgs.unstable.jujutsu
-    pkgs.pinned.xan
+    pkgs.unstable.xan
     pkgs.unstable.zed-editor
     pkgs.unstable.zmx
     pkgs.discord
