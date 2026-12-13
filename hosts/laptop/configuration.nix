@@ -317,6 +317,9 @@
     enable = true;
     useRoutingFeatures = "client";
   };
+  # Upstream's unit waits forever, which would hang a switch or boot that
+  # waits on tailscale-online.target while tailscale is offline or logged out.
+  systemd.services.tailscale-wait-online.serviceConfig.TimeoutStartSec = "1min";
 
   systemd.services.tailscale-serve-immich = {
     description = "Serve Immich over HTTPS on the tailnet";
