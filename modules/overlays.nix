@@ -31,11 +31,11 @@
             name = "nixpkgs-unstable-patched";
             src = inputs.nixpkgs-unstable;
             patches = [
-              # ladybird: 0-unstable-2026-11-01 -> 2026.49.1
+              # ladybird: 0-unstable-2026-11-01 -> 2026.50.1
               # https://github.com/NixOS/nixpkgs/pull/584562
               (final.fetchpatch {
-                url = "https://github.com/NixOS/nixpkgs/compare/a8df7a3f9143b76b4fa981937a2beedea0ef7ff9...39ddfa277088aecbb4c04c80e0fcfd469e998fcb.diff";
-                hash = "sha256-Aez++n6Hkb7nO+HZi9GKCuIJUqcuxo5F3vRNv2FGxSg=";
+                url = "https://github.com/NixOS/nixpkgs/compare/a8df7a3f9143b76b4fa981937a2beedea0ef7ff9...1124834e1d6dd0d2b4f394e1b9488183bf57f4e2.diff";
+                hash = "sha256-ORaBdSidCZ1M6Z08b4ImR+LPttkHeSNCAFLjEbk5up0=";
               })
             ];
           }
