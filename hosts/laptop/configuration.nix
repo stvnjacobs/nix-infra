@@ -323,16 +323,18 @@
 
   systemd.services.tailscale-serve-immich = {
     description = "Serve Immich over HTTPS on the tailnet";
+    # tailscaled rejects serve settings until it has connected.
     after = [
-      "tailscaled.service"
+      "tailscale-online.target"
       "immich-server.service"
     ];
-    wants = [ "tailscaled.service" ];
+    # Not Requires, so that this unit still runs when the wait times out. Its
+    # restarts then start the wait again, which retries until tailscale is up.
+    wants = [ "tailscale-online.target" ];
     wantedBy = [ "multi-user.target" ];
     serviceConfig = {
       Type = "oneshot";
       RemainAfterExit = true;
-      # tailscaled rejects serve settings until it has connected.
       Restart = "on-failure";
       RestartSec = 5;
       ExecStart = "${lib.getExe config.services.tailscale.package} serve --bg --https=443 http://localhost:${toString config.services.immich.port}";
