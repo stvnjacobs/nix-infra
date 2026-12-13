@@ -36,9 +36,9 @@
     let
       pkgs = nixpkgs.legacyPackages.x86_64-linux;
 
-      # Patches applied to nixpkgs for server hosts. Drop each once it lands in
-      # the pinned nixpkgs.
-      serverNixpkgsPatches = [
+      # Patches applied to nixpkgs for every host. Drop each once it lands in the
+      # pinned nixpkgs.
+      nixpkgsPatches = [
         # nixos/linode-config: refer to root and swap disks by label
         # https://github.com/NixOS/nixpkgs/pull/416192
         (pkgs.fetchpatch {
@@ -55,7 +55,7 @@
           src = pkgs.applyPatches {
             name = "nixpkgs-patched";
             src = input;
-            patches = serverNixpkgsPatches;
+            patches = nixpkgsPatches;
           };
         in
         import "${src}/nixos/lib/eval-config.nix" (
@@ -85,7 +85,7 @@
     in
     {
       # laptop
-      nixosConfigurations.laptop = nixpkgs.lib.nixosSystem {
+      nixosConfigurations.laptop = patchedNixosSystem nixpkgs {
         specialArgs = {
           inherit inputs;
         };
