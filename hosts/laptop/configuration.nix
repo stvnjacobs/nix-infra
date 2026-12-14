@@ -334,7 +334,7 @@
       Restart = "on-failure";
       RestartSec = 5;
       ExecStart = "${lib.getExe config.services.tailscale.package} serve --bg --https=443 http://localhost:${toString config.services.immich.port}";
-      ExecStop = "${lib.getExe config.services.tailscale.package} serve --https=443 off";
+      ExecStop = "-${lib.getExe config.services.tailscale.package} serve --https=443 off";
     };
   };
 
