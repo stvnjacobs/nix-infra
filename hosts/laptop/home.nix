@@ -437,6 +437,34 @@
     Install.WantedBy = [ "sway-session.target" ];
   };
 
+  systemd.user.services.immich-stack-raw-jpg = {
+    Unit.Description = "Stack the JPG and RAW files of new shots in Immich";
+    Service = {
+      Type = "oneshot";
+      ExecStart = lib.getExe (pkgs.writeShellApplication {
+        name = "immich-stack-raw-jpg";
+        runtimeInputs = [ pkgs.python3 pkgs.exiftool ];
+        text = ''
+          IMMICH_API_KEY=$(< "$HOME/.config/immich/api-key")
+          export IMMICH_API_KEY
+          exec python3 -I ${../../scripts/immich-stack-raw-jpg.py} --apply
+        '';
+      });
+    };
+  };
+
+  # Immich scans the NAS library at midnight. The script only needs the new
+  # assets to exist, not to be processed, so this leaves plenty of margin.
+  systemd.user.timers.immich-stack-raw-jpg = {
+    Unit.Description = "Stack new shots in Immich nightly";
+    Timer = {
+      OnCalendar = "*-*-* 03:00:00";
+      # The laptop may be off or asleep at 3am.
+      Persistent = true;
+    };
+    Install.WantedBy = [ "timers.target" ];
+  };
+
   dconf.settings = {
     "org/virt-manager/virt-manager/connections" = {
       autoconnect = [ "qemu:///system" ];
