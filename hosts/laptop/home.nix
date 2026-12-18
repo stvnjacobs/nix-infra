@@ -114,6 +114,7 @@
     gpg.enable = true;
     fuzzel.enable = true;
     bat.enable = true;
+    tangled.enable = true;
 
     claude-code = {
       enable = true;

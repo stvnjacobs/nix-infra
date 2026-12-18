@@ -96,7 +96,10 @@
           {
             home-manager.useGlobalPkgs = true;
             home-manager.useUserPackages = true;
-            home-manager.sharedModules = [ inputs.rex.homeManagerModules.default ];
+            home-manager.sharedModules = [
+              inputs.rex.homeManagerModules.default
+              tangled-core.homeManagerModules.cli
+            ];
           }
         ];
       };
