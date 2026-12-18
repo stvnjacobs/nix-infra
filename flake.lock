@@ -581,11 +581,11 @@
         "uv2nix": "uv2nix"
       },
       "locked": {
-        "lastModified": 1797207393,
-        "narHash": "sha256-9EGUGVpaH77X4rMUJFuz4J6YZZ9JANi1lTLDsBSgAmc=",
+        "lastModified": 1797565834,
+        "narHash": "sha256-KpCDKXArnZXilAQHf0+90PrYoU58/WUUyCztYWe87QY=",
         "ref": "refs/heads/master",
-        "rev": "5d3bc42dd4c0cdeafa6c6004bf3b11ac99c6c751",
-        "revCount": 267,
+        "rev": "b7b935c9250cd8d2614b808d98f361e8e0455203",
+        "revCount": 346,
         "type": "git",
         "url": "https://tangled.org/aly.codes/tg"
       },
